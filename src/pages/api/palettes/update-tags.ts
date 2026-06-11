@@ -29,8 +29,9 @@ export const PATCH: APIRoute = async ({ request }) => {
   try {
     await updatePaletteTags(paletteId, cleanTags);
     return new Response(null, { status: 204 });
-  } catch (e: any) {
-    return new Response(e.message, { status: 500 });
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    return new Response(msg, { status: 500 });
   }
 };
 

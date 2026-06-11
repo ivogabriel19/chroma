@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { getSessionFromCookies } from '../../../lib/supabase';
 import { createPalette } from '../../../lib/palettes';
 
-export const POST: APIRoute = async ({ request, redirect, cookies }) => {
+export const POST: APIRoute = async ({ request, redirect }) => {
   const cookieHeader = request.headers.get('cookie') ?? '';
   const cookieMap = parseCookies(cookieHeader);
   const session = await getSessionFromCookies(cookieMap);
@@ -26,8 +26,9 @@ export const POST: APIRoute = async ({ request, redirect, cookies }) => {
       status: 201,
       headers: { 'Content-Type': 'application/json' },
     });
-  } catch (e: any) {
-    return new Response(e.message, { status: 500 });
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    return new Response(msg, { status: 500 });
   }
 };
 
