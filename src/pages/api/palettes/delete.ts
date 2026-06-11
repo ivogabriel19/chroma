@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { getSessionFromCookies } from '../../../lib/supabase';
 import { deletePalette, getPaletteById } from '../../../lib/palettes';
 
-export const DELETE: APIRoute = async ({ request, redirect }) => {
+export const DELETE: APIRoute = async ({ request }) => {
   const cookieHeader = request.headers.get('cookie') ?? '';
   const cookieMap = Object.fromEntries(
     cookieHeader.split(';').map(c => {
@@ -26,7 +26,8 @@ export const DELETE: APIRoute = async ({ request, redirect }) => {
   try {
     await deletePalette(id);
     return new Response(null, { status: 204 });
-  } catch (e: any) {
-    return new Response(e.message, { status: 500 });
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    return new Response(msg, { status: 500 });
   }
 };
